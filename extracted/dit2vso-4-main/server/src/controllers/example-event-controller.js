@@ -6,7 +6,7 @@ export const listEvents = async (req, res, next) => {
     res.json(events)
   } catch (err) {
     next(err)
-  }example-event-service.js
+  } 
 }
 
 export const getEvent = async (req, res, next) => {
