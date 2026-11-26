@@ -1,0 +1,105 @@
+openapi: 3.0.3
+
+info:
+  title: Project Client on Board API
+  version: 1.0.0
+  description: |
+    The API of your project. Replace this description with what your API does.
+
+    This file is the single source of truth for the API documentation.
+    Swagger UI reads it at startup (see src/swagger-config.js) and serves it
+    on /api-docs. Add a block under `paths` for every endpoint you add, and
+    describe every object you send or receive under `components/schemas`.
+
+# No "servers" entry on purpose: Swagger UI then calls the address the page itself
+# was opened on, which is right locally (localhost:3000) and on the VPS (api.<team>...).
+# Do not add one with localhost, or "Try it out" breaks for your client.
+
+# Tags group endpoints in the Swagger UI. Give every path at least one.
+tags:
+  - name: Examples
+    description: Read-only example resource
+
+paths:
+  /examples:
+    get:
+      tags: [Examples]
+      summary: Get all examples
+      description: Returns the complete list of examples, sorted by id.
+      responses:
+        '200':
+          description: The list of examples (empty array when there are none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Example'
+
+  /examples/{id}:
+    get:
+      tags: [Examples]
+      summary: Get a single example by id
+      parameters:
+        # Path parameters are always required.
+        - name: id
+          in: path
+          required: true
+          description: The id of the example
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: The requested example
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Example'
+        '400':
+          description: The id in the URL is not a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No example exists with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+# Everything under components is reusable through $ref, so a change to a schema
+# is applied everywhere at once.
+components:
+  schemas:
+    Example:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          example: 1
+        value:
+          type: string
+          maxLength: 200
+          example: Hello World
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+      required: [id, value]
+
+    Error:
+      type: object
+      description: The shape every error response uses (see the error handler in src/index.js).
+      properties:
+        message:
+          type: string
+          example: Example with id 99 not found
+      required: [message]
